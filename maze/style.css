@@ -43,3 +43,51 @@ h1 {
 p {
   margin: 6px 0 0;
 }
+
+[hidden] {
+  display: none !important;
+}
+
+/* one maze per row */
+#menu {
+  display: grid;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+#menu button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: min(90vw, 520px);
+  padding: 10px 16px 10px 48px;
+  border: 6px solid transparent;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font: bold 1.6rem system-ui, sans-serif;
+  text-align: left;
+  color: #333;
+  cursor: pointer;
+}
+
+/* the marker on the chosen maze: gold border, tint and an arrow */
+#menu button.selected {
+  border-color: #f2a900;
+  background: #fff1bd;
+  outline: none;
+}
+
+#menu button.selected::before {
+  content: "▶";
+  position: absolute;
+  left: 12px;
+  color: #c77f00;
+}
+
+#menu img {
+  height: min(22vh, 150px);
+  border-radius: 8px;
+}

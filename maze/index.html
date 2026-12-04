@@ -7,12 +7,16 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Find the gold exit!</h1>
-  <div id="board">
-    <canvas id="game"></canvas>
-    <div id="message" role="status" hidden></div>
+  <h1>Pick your maze!</h1>
+  <div id="menu"></div>
+  <div id="play" hidden>
+    <div id="board">
+      <canvas id="game"></canvas>
+      <div id="message" role="status" hidden></div>
+    </div>
+    <p></p>
+    <small>Press Esc to pick a different maze.</small>
   </div>
-  <p>Hold the arrow keys to move. Pipes warp you. Blue ghosts are safe!</p>
   <script src="game.js"></script>
 </body>
 </html>

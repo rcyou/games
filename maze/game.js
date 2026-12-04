@@ -1,11 +1,13 @@
 // ===== SETTINGS: change these when someone has a new idea =====
 const SETTINGS = {
   // # wall (lava in level 2)    L fire zombie    space = path    H hero start    E exit
+  // B boulder (the hero can punch it)    X laser (always on)    S turtle shell    F football on a tee    O spiky ball
   // G ghost   Z zombie   (small g or z = this one can use warp pipes)
   //        1 to 5 = warp pipes (matching numbers connect)
-  // Levels are played in order. Every maze must be the same size.
+  // The player picks a maze from the menu. Every maze must be the same size.
   levels: [
     {
+      name: "Ghost Rooms",
       title: "Find the gold exit!",
       help: "Hold the arrow keys to move. Pipes warp you. Blue ghosts are safe!",
       lava: false,
@@ -36,6 +38,7 @@ const SETTINGS = {
       ],
     },
     {
+      name: "Volcano",
       title: "Escape the volcano!",
       help: "Orange lava is hot! Ice crystals let you swim in it and stop fire zombies.",
       lava: true, // walls burn unless you have ice power
@@ -66,6 +69,38 @@ const SETTINGS = {
         "#################################",
       ],
     },
+    {
+      name: "Boulder Cave",
+      title: "The boulder cave!",
+      help: "Walk into a boulder to punch it! Find the gold pipe.",
+      lava: false,
+      exitPipe: true, // the end is a gold pipe instead of a gold square
+      colors: { wall: "#7a4a2b", edge: "#3d2313", path: "#f7f0e2", floorCircle: "#e5d6bd" },
+      crystals: [],
+      maze: [
+        "#################################",
+        "#          ##        ##         #",
+        "#        Z ##        ##         E",
+        "#    ####BB   G      3#         #",
+        "#    ####      ###   ####5#   ###",
+        "#          S   ###   ###### XX###",
+        "#                    ######BBB###",
+        "###1########  BBB  ########   ###",
+        "####1#######       ####5###XX ###",
+        "#   B     ##       ####       ###",
+        "#         ####     ###3       ###",
+        "#H        ####     ####         #",
+        "#         ##    G  ####  ## Z   #",
+        "#       Z ##       ####  ##     #",
+        "#     B   ##       ####  ##     #",
+        "######2################      O  #",
+        "###2##################4         #",
+        "#            ##      ##   G     #",
+        "#         G F   Z    4#         #",
+        "#       ##           ##         #",
+        "#################################",
+      ],
+    },
   ],
   tileSize: 36,             // pixels per square
   heroSpeed: 3.5,           // squares per second
@@ -75,6 +110,10 @@ const SETTINGS = {
   headStartSeconds: 1.5,    // enemies wait this long at the start
   iceSeconds: 3,            // how long you can swim in lava
   crystalReturnSeconds: 8,  // a used crystal grows back after this
+  shellSpeed: 7,            // how fast a kicked shell slides
+  footballSpeed: 2.5,       // slower than the hero, so he can dodge it
+  footballDistance: 4,      // it takes off when the hero is this many squares away
+  punchSeconds: 0.3,        // walk into a boulder this long to break it
   lavaBumpSeconds: 0.35,    // push against lava this long before it burns
   pipeSafeSeconds: 1.5,     // hero can't be caught just after a warp
   ghostNormalSeconds: 4,    // how long ghosts are NOT safe to touch
@@ -90,12 +129,16 @@ const SETTINGS = {
     ice: "#13706a",
     iceShine: "#8fe3ee",
     exit: "#f2c94c",
+    boulder: "#8a5a36",
+    football: "#9c4a1a",
+    shell: "#3f9b57",
+    laser: "#ff1f3d",
     holes: { 1: "#eb5757", 2: "#219653", 3: "#f2994a", 4: "#17a2b8", 5: "#e0559b" }, // color of each warp pipe pair
   },
   caughtMessage: "Oops! Try again! 😄",
+  laserMessage: "Zap! Try again! ⚡",
   lavaMessage: "Ouch, hot lava! Try again! 🔥",
-  winMessage: "Congratulations! 🎉",
-  nextLevelMessage: "Next level: the volcano! 🌋",
+  winMessage: "Congrats! 🎉",
 };
 
 // ===== SETUP =====
@@ -195,19 +238,21 @@ function release(name) {
 window.addEventListener("keydown", (e) => {
   if (!KEYS[e.key]) return;
   e.preventDefault(); // stop the page scrolling
-  if (!e.repeat) press(KEYS[e.key]);
+  if (!e.repeat && !inMenu) press(KEYS[e.key]);
 });
 window.addEventListener("keyup", (e) => {
   if (KEYS[e.key]) release(KEYS[e.key]);
 });
 window.addEventListener("blur", () => { held = []; });
 
+const boulderAt = (x, y) => boulders.find((b) => b.x === x && b.y === y);
+
 // With ice power in a lava level, the hero can go anywhere on the screen.
 function heroBlocked(x, y) {
   if (level.lava && ice > 0) {
     return y < 0 || y >= level.maze.length || x < 0 || x >= level.maze[0].length;
   }
-  return isWall(x, y);
+  return isWall(x, y) || Boolean(boulderAt(x, y));
 }
 
 // Newest held direction that isn't blocked, so turning corners is easy.
@@ -220,12 +265,15 @@ function heroDirection(m) {
 }
 
 // ===== GAME =====
-let hero, enemies, pause, won, clock, safe, levelDone;
+let hero, enemies, pause, won, clock, safe;
+let inMenu = true; // true while choosing a maze
 let ice, bump, crystals;
+let boulders, punch, shells, footballs;
+let arrived; // set after a warp, until the hero moves again
 
 function reset() {
   hero = makeMover(findAll("H")[0]);
-  enemies = ["G", "Z", "L", "g", "z", "l"].flatMap((letter) =>
+  enemies = ["G", "Z", "L", "O", "g", "z", "l"].flatMap((letter) =>
     findAll(letter).map((square) => ({
       ...makeMover(square),
       kind: letter.toUpperCase(),
@@ -236,11 +284,15 @@ function reset() {
   );
   pause = 0;
   won = false;
-  levelDone = false;
   clock = 0;
   safe = 0;
   ice = 0;
   bump = 0;
+  punch = 0;
+  arrived = null;
+  boulders = findAll("B");
+  shells = findAll("S").map(makeMover);
+  footballs = findAll("F").map((f) => ({ ...f, tee: f, aim: null, beepIn: 0, gone: false }));
   mustRelease = false;
   crystals = level.crystals.map(([x, y]) => ({ x, y, backAt: 0 }));
   tapped = null;
@@ -255,11 +307,12 @@ function enemyDirection(m) {
   const open = Object.values(DIRECTIONS).filter((d) => {
     const x = m.x + d.x;
     const y = m.y + d.y;
-    if (isWall(x, y)) return false;
+    if (isWall(x, y) || boulderAt(x, y) || level.maze[y][x] === "X") return false;
     return m.usesPipes || !holes.some((o) => o.x === x && o.y === y);
   });
   const forward = open.filter((d) => d.x !== -m.heading.x || d.y !== -m.heading.y);
   const choices = forward.length ? forward : open;
+  if (!choices.length) return null; // boxed in
   // Usually carry straight on, so they travel instead of jittering around.
   if (choices.includes(m.heading) && Math.random() < 0.65) return m.heading;
   m.heading = choices[Math.floor(Math.random() * choices.length)];
@@ -276,6 +329,10 @@ function useHole(m) {
   if (m === hero) {
     safe = SETTINGS.pipeSafeSeconds;
     mustRelease = true;
+    // Stop here until an arrow is pressed again, so he can find himself.
+    held = [];
+    tapped = null;
+    arrived = { from: here, to: other, at: performance.now() };
   }
 }
 
@@ -307,18 +364,121 @@ function burnedByLava(seconds) {
   return bump >= SETTINGS.lavaBumpSeconds;
 }
 
+// Standing still while walking into a boulder punches it to bits.
+function punchBoulders(seconds) {
+  const newest = held[held.length - 1];
+  const target = !hero.dir && newest &&
+    boulderAt(hero.x + DIRECTIONS[newest].x, hero.y + DIRECTIONS[newest].y);
+  punch = target ? punch + seconds : 0;
+  if (punch >= SETTINGS.punchSeconds) {
+    boulders = boulders.filter((b) => b !== target);
+    punch = 0;
+  }
+}
+
+// A beam is thin, so only its own square zaps.
+function zappedByLaser() {
+  const h = position(hero);
+  return findAll("X").some((l) => Math.abs(h.x - l.x) < 0.55 && Math.abs(h.y - l.y) < 0.4);
+}
+
+// Walking into a shell kicks it. It slides until something is in the way,
+// and any zombie it hits has to go back to where it started.
+function updateShells(seconds) {
+  const shellBlocked = (x, y) =>
+    isWall(x, y) || boulderAt(x, y) || level.maze[y][x] === "X" ||
+    holes.some((o) => o.x === x && o.y === y) || (exit.x === x && exit.y === y);
+
+  for (const shell of shells) {
+    const h = position(hero);
+    const s = position(shell);
+    if (!shell.kick && hero.dir && Math.hypot(h.x - s.x, h.y - s.y) < 0.6 &&
+        !shellBlocked(shell.x + hero.dir.x, shell.y + hero.dir.y)) {
+      shell.kick = hero.dir;
+    }
+    if (!shell.kick) continue;
+
+    advance(shell, SETTINGS.shellSpeed * seconds, () => shell.kick, undefined, shellBlocked);
+    const now = position(shell);
+    for (const e of enemies) {
+      const p = position(e);
+      if (e.kind === "Z" && Math.hypot(now.x - p.x, now.y - p.y) < 0.7) sendHome(e);
+    }
+    if (!shell.dir && shellBlocked(shell.x + shell.kick.x, shell.y + shell.kick.y)) {
+      shell.kick = null; // it came to rest
+    }
+  }
+}
+
+let audio;
+function beep() {
+  try {
+    audio ??= new AudioContext();
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    tone.frequency.value = 880;
+    volume.gain.value = 0.06; // quiet
+    tone.connect(volume).connect(audio.destination);
+    tone.start();
+    tone.stop(audio.currentTime + 0.09);
+  } catch {
+    // no sound available, the game carries on
+  }
+}
+
+// Is there open floor all the way from the football to the hero?
+function clearPath(from, to) {
+  for (let i = 0; i <= 20; i++) {
+    const x = Math.round(from.x + ((to.x - from.x) * i) / 20);
+    const y = Math.round(from.y + ((to.y - from.y) * i) / 20);
+    if (isWall(x, y) || boulderAt(x, y)) return false;
+  }
+  return true;
+}
+
+// A football flies off its tee at the hero, and disappears if it hits a wall.
+// Like the monsters, it only moves while the hero moves.
+// Returns true if it hit the hero.
+function updateFootballs(seconds, heroMoved) {
+  const h = position(hero);
+  let hit = false;
+  for (const f of footballs) {
+    if (f.gone) continue;
+    const distance = Math.hypot(h.x - f.x, h.y - f.y);
+
+    if (!f.aim && distance < SETTINGS.footballDistance && distance > 0 && clearPath(f, h)) {
+      f.aim = { x: (h.x - f.x) / distance, y: (h.y - f.y) / distance };
+    }
+    if (f.aim && heroMoved) {
+      f.x += f.aim.x * SETTINGS.footballSpeed * seconds;
+      f.y += f.aim.y * SETTINGS.footballSpeed * seconds;
+      f.beepIn -= seconds;
+      if (f.beepIn <= 0) {
+        beep();
+        f.beepIn = 0.35;
+      }
+      const x = Math.round(f.x);
+      const y = Math.round(f.y);
+      if (isWall(x, y) || boulderAt(x, y)) f.gone = true;
+    }
+    if (!f.gone && safe <= 0 && Math.hypot(h.x - f.x, h.y - f.y) < 0.55) hit = true;
+  }
+  return hit;
+}
+
 function update(seconds) {
-  if (won) return;
+  if (inMenu) return;
   if (pause > 0) {
     pause -= seconds;
     if (pause <= 0) {
-      if (levelDone) loadLevel(levelNumber + 1);
-      else reset(); // caught: try this level again
+      if (won) showMenu(); // finished: go pick another maze
+      else reset(); // caught: try this maze again
     }
     return;
   }
   clock += seconds;
-  safe -= seconds;
+  if (arrived && hero.dir) arrived = null;
+  if (!arrived) safe -= seconds; // stays safe while he is finding himself
   ice -= seconds;
 
   // Let the hero turn straight back without finishing the step first.
@@ -338,6 +498,8 @@ function update(seconds) {
   advance(hero, SETTINGS.heroSpeed * seconds, heroDirection, useHole, heroBlocked);
   const after = position(hero);
   const heroMoved = before.x !== after.x || before.y !== after.y;
+  punchBoulders(seconds);
+  updateShells(seconds);
 
   for (const c of crystals) {
     const here = position(hero);
@@ -348,6 +510,7 @@ function update(seconds) {
   }
   // Monsters only move while the hero is moving.
   for (const e of heroMoved && clock > SETTINGS.headStartSeconds ? enemies : []) {
+    if (e.kind === "O") continue; // the spiky ball is too heavy to move
     const speed = {
       G: SETTINGS.ghostSpeed,
       Z: SETTINGS.zombieSpeed,
@@ -370,36 +533,86 @@ function update(seconds) {
     }
   }
 
+  if (updateFootballs(seconds, heroMoved)) caught = true;
+
   if (caught) {
     startOver(SETTINGS.caughtMessage);
+  } else if (zappedByLaser()) {
+    startOver(SETTINGS.laserMessage);
   } else if (burnedByLava(seconds)) {
     startOver(SETTINGS.lavaMessage);
   } else if (Math.hypot(h.x - exit.x, h.y - exit.y) < 0.3) {
-    if (levelNumber < SETTINGS.levels.length - 1) {
-      levelDone = true;
-      showMessage(SETTINGS.nextLevelMessage);
-      pause = 2.5;
-    } else {
-      won = true;
-      showMessage(SETTINGS.winMessage + " (space = play again)");
-    }
+    won = true;
+    showMessage(SETTINGS.winMessage);
+    pause = 3; // seconds before going back to the menu
   }
 }
 
-window.addEventListener("keydown", (e) => {
-  if (e.code === "Space" && won) {
-    e.preventDefault();
-    held = [];
-    loadLevel(0);
-  }
-});
+// ===== MENU =====
+const menu = document.getElementById("menu");
+const game = document.getElementById("play");
 
-// Secret grown-up shortcut for testing: Shift + L jumps to the volcano.
+function showMenu() {
+  inMenu = true;
+  held = [];
+  game.hidden = true;
+  menu.hidden = false;
+  document.querySelector("h1").textContent = "Pick your maze!";
+  select(0); // always start on the first maze
+}
+
+function playLevel(number) {
+  inMenu = false;
+  held = [];
+  menu.hidden = true;
+  game.hidden = false;
+  loadLevel(number);
+}
+
+let selected = 0; // which maze has the marker
+
+function select(number) {
+  selected = number;
+  [...menu.children].forEach((button, i) => button.classList.toggle("selected", i === number));
+  menu.children[number].focus();
+}
+
+// One big button per maze, with a little picture of it.
+function buildMenu() {
+  SETTINGS.levels.forEach((info, number) => {
+    loadLevel(number);
+    draw();
+    const picture = new Image();
+    picture.src = canvas.toDataURL();
+    picture.alt = "";
+
+    const button = document.createElement("button");
+    button.append(picture, info.name);
+    button.addEventListener("click", () => playLevel(number));
+    // Tab and the mouse move the same marker as the arrows.
+    button.addEventListener("focus", () => select(number));
+    button.addEventListener("mouseenter", () => select(number));
+    menu.append(button);
+  });
+  levelNumber = 0;
+}
+
+// In the menu, arrows choose a maze and Enter or space starts it.
+// While playing, Escape goes back to the menu.
 window.addEventListener("keydown", (e) => {
-  if (e.shiftKey && e.code === "KeyL") {
-    held = [];
-    loadLevel(1);
+  if (e.key === "Escape") return showMenu();
+  if (!inMenu || e.repeat) return;
+
+  // Enter and space still work after clicking on an empty part of the page.
+  if ((e.key === "Enter" || e.key === " ") && !menu.contains(document.activeElement)) {
+    e.preventDefault();
+    return playLevel(selected);
   }
+
+  if (!KEYS[e.key]) return;
+  const step = e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1;
+  const count = menu.children.length;
+  select((selected + step + count) % count);
 });
 
 function circle(x, y, radius, color) {
@@ -523,12 +736,12 @@ function drawFloor() {
 }
 
 // A warp pipe: a bracket shape with its mouth facing the open square.
-function drawPipe(o) {
+function drawPipe(o, color = SETTINGS.colors.holes[o.pair]) {
   const open = Object.values(DIRECTIONS).find((d) => !isWall(o.x + d.x, o.y + d.y));
   ctx.save();
   ctx.translate((o.x + 0.5) * T, (o.y + 0.5) * T);
   ctx.rotate(Math.atan2(open.y, open.x)); // drawn facing right, then turned
-  ctx.fillStyle = SETTINGS.colors.holes[o.pair];
+  ctx.fillStyle = color;
   ctx.fillRect(-T * 0.4, -T * 0.45, T * 0.35, T * 0.9);
   ctx.fillRect(-T * 0.05, -T * 0.34, T * 0.5, T * 0.12);
   ctx.fillRect(-T * 0.05, T * 0.22, T * 0.5, T * 0.12);
@@ -621,11 +834,144 @@ function drawCrystal(c) {
   }
 }
 
+// A lumpy rock. It shakes while being punched.
+function drawBoulder(b) {
+  const newest = held[held.length - 1];
+  const hit = punch > 0 && newest &&
+    b.x === hero.x + DIRECTIONS[newest].x && b.y === hero.y + DIRECTIONS[newest].y;
+  const x = (b.x + 0.5) * T + (hit ? Math.sin(punch * 90) * 3 : 0);
+  const y = (b.y + 0.5) * T;
+  circle(x, y, T * 0.47, "#3d2313");
+  circle(x, y, T * 0.42, SETTINGS.colors.boulder);
+  circle(x - T * 0.13, y - T * 0.12, T * 0.14, "#a8754c");
+  circle(x + T * 0.14, y + T * 0.13, T * 0.09, "#6b4226");
+}
+
+// A thin glowing beam between two little posts.
+function drawLaser(l) {
+  const x = l.x * T;
+  const y = (l.y + 0.5) * T;
+  const glow = 0.25 + 0.15 * Math.sin(performance.now() / 120);
+  ctx.fillStyle = `rgba(255, 31, 61, ${glow})`;
+  ctx.fillRect(x, y - T * 0.14, T, T * 0.28);
+  ctx.fillStyle = SETTINGS.colors.laser;
+  ctx.fillRect(x, y - T * 0.04, T, T * 0.08);
+  ctx.fillStyle = "#333";
+  ctx.fillRect(x, y - T * 0.2, T * 0.1, T * 0.4);
+  ctx.fillRect(x + T * 0.9, y - T * 0.2, T * 0.1, T * 0.4);
+}
+
+// A turtle shell with a pale rim and curved lines.
+function drawShell(shell) {
+  const p = position(shell);
+  const x = (p.x + 0.5) * T;
+  const y = (p.y + 0.5) * T;
+  circle(x, y, T * 0.4, "#f3e3a0");
+  circle(x, y, T * 0.32, SETTINGS.colors.shell);
+  ctx.strokeStyle = "#1f5a31";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y - T * 0.32);
+  ctx.lineTo(x, y + T * 0.32);
+  for (const side of [-1, 1]) {
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + side * T * 0.2, y - T * 0.04, x + side * T * 0.3, y - T * 0.12);
+  }
+  ctx.stroke();
+}
+
+// A football with white laces. It sits on a little tee until it takes off.
+function drawFootball(f) {
+  if (f.gone) return;
+  const x = (f.x + 0.5) * T;
+  const y = (f.y + 0.5) * T;
+  const teeX = (f.tee.x + 0.5) * T;
+  const teeY = (f.tee.y + 0.5) * T;
+
+  ctx.fillStyle = "#e0559b";
+  ctx.fillRect(teeX - T * 0.2, teeY + T * 0.24, T * 0.4, T * 0.14);
+
+  ctx.fillStyle = SETTINGS.colors.football;
+  ctx.beginPath();
+  ctx.ellipse(x, y, T * 0.38, T * 0.24, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "white";
+  ctx.fillRect(x - T * 0.16, y - T * 0.02, T * 0.32, T * 0.04);
+  for (const dx of [-0.1, 0, 0.1]) {
+    ctx.fillRect(x + dx * T - T * 0.02, y - T * 0.08, T * 0.04, T * 0.16);
+  }
+}
+
+// A big heavy ball with spikes all around. It never moves.
+function drawSpikyBall(x, y) {
+  ctx.fillStyle = "#4a4a55";
+  ctx.beginPath();
+  for (let i = 0; i < 24; i++) {
+    const radius = i % 2 ? T * 0.34 : T * 0.55;
+    const angle = (i / 24) * Math.PI * 2;
+    ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+  }
+  ctx.fill();
+  circle(x, y, T * 0.22, "#8b8b99");
+}
+
+// After a warp: a dotted trail from the old pipe, then pulsing rings
+// and a bouncing "YOU" arrow until the hero moves.
+function drawArrival() {
+  if (!arrived) return;
+  const seconds = (performance.now() - arrived.at) / 1000;
+  const color = SETTINGS.colors.holes[arrived.to.pair];
+  const x = (hero.x + 0.5) * T;
+  const y = (hero.y + 0.5) * T;
+
+  ctx.strokeStyle = color;
+  if (seconds < 1.5) {
+    ctx.lineWidth = 6;
+    ctx.setLineDash([4, 14]);
+    ctx.beginPath();
+    ctx.moveTo((arrived.from.x + 0.5) * T, (arrived.from.y + 0.5) * T);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.lineWidth = 5;
+  for (const offset of [0, 0.5]) {
+    const grow = (seconds + offset) % 1;
+    ctx.beginPath();
+    ctx.arc(x, y, T * (1.8 - 1.2 * grow), 0, Math.PI * 2); // closes in on him
+    ctx.stroke();
+  }
+
+  // The arrow sits above him, or below if he is near the top.
+  const side = hero.y < 3 ? 1 : -1;
+  const tip = y + side * T * (0.65 + 0.2 * Math.abs(Math.sin(seconds * 6)));
+  ctx.fillStyle = color;
+  ctx.strokeStyle = "white";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x, tip);
+  ctx.lineTo(x - T * 0.35, tip + side * T * 0.45);
+  ctx.lineTo(x + T * 0.35, tip + side * T * 0.45);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fill();
+  ctx.font = `bold ${T * 0.55}px system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const textY = tip + side * T * 0.8;
+  ctx.lineWidth = 5;
+  ctx.strokeText("YOU", x, textY);
+  ctx.fillStyle = "#222";
+  ctx.fillText("YOU", x, textY);
+}
+
 function drawEnemy(e) {
   const p = position(e);
   const x = (p.x + 0.5) * T;
   const y = (p.y + 0.5) * T;
-  if (e.kind === "G") drawGhost(x, y);
+  if (e.kind === "O") drawSpikyBall(x, y);
+  else if (e.kind === "G") drawGhost(x, y);
   else if (e.kind === "Z") drawZombie(x, y);
   else drawLavaPerson(x, y);
 }
@@ -633,15 +979,24 @@ function drawEnemy(e) {
 function draw() {
   drawFloor();
   crystals.forEach(drawCrystal);
+  boulders.forEach(drawBoulder);
+  findAll("X").forEach(drawLaser);
+  shells.forEach(drawShell);
+  footballs.forEach(drawFootball);
 
-  ctx.fillStyle = SETTINGS.colors.exit;
-  ctx.fillRect(exit.x * T + 4, exit.y * T + 4, T - 8, T - 8);
+  if (level.exitPipe) {
+    drawPipe(exit, SETTINGS.colors.exit);
+  } else {
+    ctx.fillStyle = SETTINGS.colors.exit;
+    ctx.fillRect(exit.x * T + 4, exit.y * T + 4, T - 8, T - 8);
+  }
 
-  holes.forEach(drawPipe);
+  holes.forEach((o) => drawPipe(o));
   enemies.forEach(drawEnemy);
 
   const h = position(hero);
-  if (safe > 0) ctx.globalAlpha = 0.5; // see-through while safe after a warp
+  drawArrival();
+  if (safe > 0 && !arrived) ctx.globalAlpha = 0.5; // see-through while safe after a warp
   drawHero((h.x + 0.5) * T, (h.y + 0.5) * T);
   ctx.globalAlpha = 1;
 
@@ -657,9 +1012,10 @@ function loop(now) {
   const seconds = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
   update(seconds);
-  draw();
+  if (!inMenu) draw();
   requestAnimationFrame(loop);
 }
 
-loadLevel(0);
+buildMenu();
+showMenu();
 requestAnimationFrame(loop);

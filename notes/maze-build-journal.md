@@ -56,11 +56,54 @@ The first version drew the lava as flat pink and lava as a solid wall. Later it 
 ![Bubbling lava](images/09-volcano-lava.jpg)
 
 Ice crystals now let him swim for 3 seconds **and** protect against fire zombies.
-Also added: a secret **Shift + L** shortcut so I can jump to the volcano to test.
+Also added: a secret **Shift + L** shortcut so I can jump to the volcano to test (later, **Shift + K** for level 3).
 
 ### 8. Ghosts only, and monsters that wait
 Level 1 has only ghosts. All monsters move only while he is moving. A find-and-replace slip during this change blanked the screen; it was caught in testing and fixed.
 ![Level 1 now](images/10-level-1-ghosts-only.jpg)
+
+### 9. His drawing for level 3
+![Drawing of level 3](images/drawing-3-level.jpg)
+
+Ideas as he explained them: things freeze when you stop, punching through something, boulders, a turtle shell to kick at the zombie so it starts over, a football you can kick, ghosts, zombies, warp pipes, small lasers, two ways through, and a heavy spiky ball that can't go up. The end is past the lasers on the right, at a warp pipe. Details are still being worked out.
+
+Choices so far: punching works on **boulders only**, and he starts on the **middle left**. Built first, one piece at a time: the map, two ways through, warp pipes, ghosts, zombies and a gold end pipe. Still to come: boulders and punching, lasers, the kickable shell, the football and the spiky ball.
+
+![Level 3, first piece](images/11-level-3-first-piece.jpg)
+
+Next piece: **boulders**. He chose "walk into it" to punch (not a punch button). A boulder shakes, then breaks. They block monsters too, and come back if he starts over.
+
+![Level 3 boulders](images/12-level-3-boulders.jpg)
+
+Then **lasers**. He chose "stay on" (not blinking), so the skinny hallway has gaps to zigzag through.
+
+![Level 3 lasers](images/13-level-3-lasers.jpg)
+
+Then the **turtle shell**. He chose "walk into it" to kick, like the boulders. It slides until something is in the way and sends any zombie it hits back to its start.
+
+![Level 3 shell](images/14-level-3-shell.jpg)
+
+Then the **football**, which turned out to be an enemy: it flies off its tee when he gets close, beeps, and vanishes if it hits a wall. We also added a **warp pipe that goes around the lasers**.
+
+![Level 3 football and bypass](images/15-level-3-football-and-bypass.jpg)
+
+Last, the **spiky ball**: touching it means starting over. "It can't go up because it's too heavy," so it first rolled side to side (later changed to sit still). That completes everything in his level 3 explanation, as we understood it.
+
+![Level 3 spiky ball](images/16-level-3-spiky-ball.jpg)
+
+### 10. Feedback from playing
+He couldn't tell where he was after going through a warp pipe, and it frustrated him. Now the boy stops when he comes out, with pulsing rings, a bouncing "YOU" arrow and a dotted trail from the pipe he entered. The spiky ball also changed: it now sits still.
+
+![Warp arrival marker](images/17-warp-arrival-marker.jpg)
+
+### 11. Pick your maze
+He was excited about his new cave and frustrated that he had to beat two mazes to reach it. So levels in a row were replaced with a picker: choose any maze, finish it, see "Congrats!", and come back to choose again. (This also replaced the secret Shift shortcuts.)
+
+![Maze picker](images/18-maze-picker.jpg)
+
+Then the picker became three rows, usable with mouse, Tab or arrows, with a gold marker that starts on the first maze.
+
+![Picker in rows](images/19-maze-picker-rows.jpg)
 
 ## Where the game stands
 | | Level 1 | Level 2 (volcano) |
@@ -70,7 +113,7 @@ Level 1 has only ghosts. All monsters move only while he is moving. A find-and-r
 | Hazard | Monsters | Monsters and lava |
 | Warp pipe pairs | 5 | 2 |
 | When caught | Restart level 1 | Restart the volcano |
-| Goal | Gold square leads to level 2 | Gold square shows "Congratulations" |
+| Goal | Gold square, then "Congrats" and the picker | Gold square, then "Congrats" and the picker |
 
 ## Open ideas and questions
 - Should ghosts keep changing color while he stands still?
@@ -94,3 +137,6 @@ Level 1 has only ghosts. All monsters move only while he is moving. A find-and-r
 
 ## Before posting
 - The drawing photos show hands, part of him and our home. Crop them, and check for location data in the files.
+
+## Level 3 at a glance
+Ghosts and zombies, plus a spiky ball and a football; punchable boulders, a kickable shell, always-on lasers with a bypass pipe, two routes, and a gold end pipe that shows "Congratulations".
