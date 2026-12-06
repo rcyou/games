@@ -1,0 +1,202 @@
+/* chunky pixel look: square corners, hard shadows, a starry sky */
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 8px;
+  box-sizing: border-box;
+  text-align: center;
+  color: #fff;
+  background-color: #14304a;
+  background-image:
+    conic-gradient(from 270deg at 4px 4px, #fff 25%, transparent 0),
+    conic-gradient(from 270deg at 4px 4px, #9fd8e8 25%, transparent 0),
+    conic-gradient(from 270deg at 4px 4px, #ffe27a 25%, transparent 0);
+  background-size: 97px 97px, 149px 149px, 211px 211px;
+  background-position: 13px 27px, 71px 113px, 131px 59px;
+}
+
+/* the blocky letters: font-size sets how tall they are */
+.px { height: 1em; vertical-align: top; }
+
+h1 {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0;
+  font-size: min(4.5vh, 3.4vw);
+  color: #ffe27a;
+}
+
+main {
+  /* the grid sits in the middle of the page, letters to its left */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 24px;
+  /* one square of the grid: as big as fits the window */
+  --cell: min(17.5vh, 11vw);
+}
+
+#letters {
+  justify-self: end;
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#letters li {
+  position: relative;
+  cursor: pointer;
+  width: calc(var(--cell) * 0.6);
+  height: calc(var(--cell) * 0.6);
+  display: grid;
+  place-items: center;
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  background: #8fa3b5;
+  color: #22303d;
+  font-size: calc(var(--cell) * 0.42);
+}
+
+#letters li.now { background: #ffd23f; transform: scale(1.12); }
+/* capitals sit high in the pixel alphabet, so nudge them down to the middle */
+#letters li > .px { transform: translateY(calc(1em / 9)); }
+
+.heart-icon { width: 80%; }
+#letters li.done { background: #6fdc8c; }
+#letters li.now { outline: 4px solid #fff; }
+
+.check {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  padding: 3px;
+  border: 3px solid #000;
+  background: #fff;
+  color: #15803d;
+  font-size: calc(var(--cell) * 0.24);
+}
+
+#board { position: relative; }
+
+#grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-auto-rows: calc(var(--cell) * 36 / 33); /* a bit taller than wide */
+  gap: 2px; /* space between squares */
+}
+
+/* the word is dead center; the alien's open mouth surrounds it */
+.cell {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  border: 3px solid #000;
+  background: #fdf3d8;
+  color: #1c1c2e;
+  font-size: calc(var(--cell) * 0.2); /* word size */
+}
+
+.cell > .px { position: relative; z-index: 1; }
+
+.cell.here { background: #ffd23f; }
+
+.cell .alien {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* turned around when he last moved left */
+.cell.left .alien { transform: scaleX(-1); }
+
+/* eating: open, half, shut, half, over and over */
+.half, .shut { visibility: hidden; }
+.chomp .open { animation: bite-open var(--bite) steps(1) var(--chomps); }
+.chomp .half { animation: bite-half var(--bite) steps(1) var(--chomps); }
+.chomp .shut { animation: bite-shut var(--bite) steps(1) var(--chomps); }
+
+@keyframes bite-open {
+  0% { visibility: visible; }
+  25% { visibility: hidden; }
+}
+
+@keyframes bite-half {
+  0% { visibility: hidden; }
+  25% { visibility: visible; }
+  50% { visibility: hidden; }
+  75% { visibility: visible; }
+}
+
+@keyframes bite-shut {
+  0% { visibility: hidden; }
+  50% { visibility: visible; }
+  75% { visibility: hidden; }
+}
+
+#message {
+  z-index: 2; /* above the words in the grid */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 20px 24px;
+  border: 5px solid #000;
+  box-shadow: 8px 8px 0 #000;
+  background: #fff;
+  color: #5b21a8;
+  font-size: min(4.5vh, 3.5vw);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+[hidden] { display: none !important; }
+
+p {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 14px;
+  font-size: min(3vh, 2.6vw);
+}
+
+/* keep stars from showing up between the letters */
+h1 .px, p .px { background: #14304a; }
+
+/* comets and UFOs fly behind the game */
+.flyer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* three boxes that get an X for each wrong word */
+#strikes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: min(3.5vh, 3vw);
+}
+
+.strike {
+  width: 1.4em;
+  height: 1.4em;
+  display: grid;
+  place-items: center;
+  border: 3px solid #000;
+  background: #fdf3d8;
+  color: #fff;
+}
+
+.strike:not(:empty) { background: #d62828; }
+
+.strike .px { transform: translateY(calc(1em / 9)); }
+#strikes > .px { background: #14304a; }

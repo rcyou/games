@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sight Words</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 id="goal"></h1>
+  <p id="help"></p>
+  <main>
+    <ol id="letters" aria-label="Rounds"></ol>
+    <div id="board">
+      <div id="grid"></div>
+      <div id="message" role="status" hidden></div>
+    </div>
+  </main>
+  <div id="strikes" aria-live="polite"></div>
+  <script src="pixels.js"></script>
+  <script src="sound.js"></script>
+  <script src="game.js"></script>
+  <script src="sky.js"></script>
+</body>
+</html>

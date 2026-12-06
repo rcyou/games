@@ -1,0 +1,105 @@
+body {
+  margin: 0;
+  padding: 6px;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  background: #fdf6e3;
+  color: #333;
+}
+
+#board {
+  position: relative;
+  display: inline-block;
+}
+
+canvas {
+  display: block;
+  border-radius: 8px;
+}
+
+#message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 20px 28px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  font-size: 2rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+#message[hidden] {
+  display: none;
+}
+
+h1 {
+  margin: 4px 0;
+  font-size: 1.5rem;
+}
+
+p {
+  margin: 6px 0 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* four mazes in a row */
+#menu {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: min(96vw, 1200px);
+  margin: 0 auto;
+  min-height: calc(100vh - 100px); /* the space under the heading */
+  align-content: center;           /* cards sit in the middle of it */
+}
+
+/* two across on a narrow window, so the pictures stay big enough */
+@media (max-width: 640px) {
+  #menu {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 32px;
+  }
+}
+
+#menu button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px;
+  border: 6px solid transparent;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font: bold clamp(1rem, 1.8vw, 1.5rem) system-ui, sans-serif;
+  color: #333;
+  cursor: pointer;
+}
+
+/* the marker on the chosen maze: gold border, tint and an arrow above */
+#menu button.selected {
+  border-color: #f2a900;
+  background: #fff1bd;
+  outline: none;
+  transform: scale(1.04);
+}
+
+#menu button.selected::before {
+  content: "▼";
+  position: absolute;
+  bottom: calc(100% + 8px);
+  color: #c77f00;
+}
+
+#menu img {
+  width: 100%;
+  border-radius: 8px;
+}
