@@ -48,46 +48,58 @@ p {
   display: none !important;
 }
 
-/* one maze per row */
+/* four mazes in a row */
 #menu {
   display: grid;
-  justify-content: center;
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
-  margin-top: 16px;
+  width: min(96vw, 1200px);
+  margin: 0 auto;
+  min-height: calc(100vh - 100px); /* the space under the heading */
+  align-content: center;           /* cards sit in the middle of it */
+}
+
+/* two across on a narrow window, so the pictures stay big enough */
+@media (max-width: 640px) {
+  #menu {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 32px;
+  }
 }
 
 #menu button {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 24px;
-  width: min(90vw, 520px);
-  padding: 10px 16px 10px 48px;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px;
   border: 6px solid transparent;
   border-radius: 20px;
   background: white;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-  font: bold 1.6rem system-ui, sans-serif;
-  text-align: left;
+  font: bold clamp(1rem, 1.8vw, 1.5rem) system-ui, sans-serif;
   color: #333;
   cursor: pointer;
 }
 
-/* the marker on the chosen maze: gold border, tint and an arrow */
+/* the marker on the chosen maze: gold border, tint and an arrow above */
 #menu button.selected {
   border-color: #f2a900;
   background: #fff1bd;
   outline: none;
+  transform: scale(1.04);
 }
 
 #menu button.selected::before {
-  content: "▶";
+  content: "▼";
   position: absolute;
-  left: 12px;
+  bottom: calc(100% + 8px);
   color: #c77f00;
 }
 
 #menu img {
-  height: min(22vh, 150px);
+  width: 100%;
   border-radius: 8px;
 }

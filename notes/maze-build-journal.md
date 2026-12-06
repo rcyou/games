@@ -105,6 +105,45 @@ Then the picker became three rows, usable with mouse, Tab or arrows, with a gold
 
 ![Picker in rows](images/19-maze-picker-rows.jpg)
 
+### 12. His fourth drawing: the grass level (not built yet)
+![Drawing of the grass level](images/drawing-4-grass-level.jpg)
+
+A big courtyard maze. Ideas as explained: spiky balls roll by themselves and go into warp pipes; turtle shells can hit anything; two footballs; a fire guy who is a monster but does no fire; an ice gem; a regular-sized jellyfish next to the exit; something that gives armor (still unclear).
+
+Two ideas for **all** levels: ice gems protect you, and a shell is picked up first, then kicked up, down, left or right with an arrow.
+
+Built first: **ice gems in every maze**, protecting from "everything" (his answer): monsters, spiky ball, football, lasers and lava.
+
+![Ice gems everywhere](images/20-ice-gems-everywhere.jpg)
+
+Then the **new shell move**, his idea after playing: instead of the shell going wherever you bump it, you pick it up and choose which way to kick it. Arrows around him show the choices.
+
+![Choosing where to kick](images/21-shell-pick-up-and-kick.jpg)
+
+He also decided that holding the shell protects him from monsters.
+
+Then the **grass courtyard map**, the fourth maze in the picker, with pipes, monsters, two shells, an ice gem, a gold exit pipe and the jellyfish. Rolling spiky balls and footballs come next.
+
+![Grass courtyard](images/22-grass-courtyard-map.jpg)
+
+Then a **rolling spiky ball** that goes into warp pipes ("they just touch the warp pipe and then they'll go in") and **two footballs** beside the jellyfish. The "armor" idea is still to be worked out.
+
+![Rolling ball and footballs](images/23-grass-rolling-ball-footballs.jpg)
+
+We skipped the armor idea for now. With four mazes, the picker became one row of four.
+
+![Four across](images/24-picker-four-across.jpg)
+
+### 13. Monsters can change sides
+Asked whether a hit monster should go "poof", he said instead that it joins his team. Shells now travel through warp pipes, and a ghost or zombie hit by one won't hurt him. A purple ghost that isn't on the team can turn it bad again; a blue one can't.
+
+![Teammates](images/25-teammates.jpg)
+
+Then he asked to **carry the shell around**, including through warp pipes. Space now gets ready to kick, and an arrow chooses the direction. We also centered the maze picker.
+
+![Carrying the shell](images/26-carrying-the-shell.jpg)
+![Centered picker](images/27-picker-centered.jpg)
+
 ## Where the game stands
 | | Level 1 | Level 2 (volcano) |
 |---|---|---|
@@ -140,3 +179,124 @@ Then the picker became three rows, usable with mouse, Tab or arrows, with a gold
 
 ## Level 3 at a glance
 Ghosts and zombies, plus a spiky ball and a football; punchable boulders, a kickable shell, always-on lasers with a bypass pipe, two routes, and a gold end pipe that shows "Congratulations".
+
+## A second game: sight words
+He wanted another game: a 5 by 5 grid of simple words, where you move with the arrows and eat words with space. Each letter (C, D, M, B) is a round, and finishing all four wins. The hero went through a few versions before landing on a big, round, smooth purple alien with a huge jaw, so you can tell it is made for eating words.
+
+The first build used a smooth hand-drawn style, which was not the simple pixel style asked for. It was redone with blocky letters, square tiles, a pixel alien and a starry sky.
+
+![Sight words in pixel style](images/28-sight-words-pixel.jpg)
+
+Next round of feedback: center the words, let him pick the letters in any order and mark each one won, and change the alien's outline so you can tell it eats. The alien is now a wide open mouth with big fangs, and the word sits inside it until the jaws snap shut.
+
+![Open jaw alien](images/29-sight-words-open-jaw.jpg)
+
+The separate top and bottom jaws didn't read as a character. The alien is now one round body with antennae, eyes, legs and a huge open mouth that holds the word.
+
+![Whole alien](images/30-sight-words-whole-alien.jpg)
+
+Then: turn him to a three-quarter view so the shape of his body shows, with shading, a shine on his head and his jaw jutting forward.
+
+![Three-quarter alien](images/31-sight-words-three-quarter.jpg)
+
+The words were hard to read inside the mouth. The grid became 6 across by 4 down with bigger squares, the teeth came off, and the inside of the mouth turned pale so the word is dark on light like every other square. (A white card was tried first, but it hid the mouth.)
+
+![Bigger grid, no teeth](images/32-sight-words-6x4.jpg)
+
+Next: he should stay inside his square, and his mouth should not have a painted inside. His jaws now wrap around the word, ready to bite, with the square showing through.
+
+![Jaws around the word](images/33-sight-words-jaws-around-word.jpg)
+
+Then: part of the mouth looked disconnected, the jaw got fixed, the eyes moved up onto the antennae, and big teeth appear when he eats something.
+
+![Eyes on antennae and chomping teeth](images/34-sight-words-eyestalks-teeth.jpg)
+
+"I dig this." Small polish: squares closer together, eyes closer, four quick chomps when eating, and he turns to look left when he moves left.
+
+![Facing left](images/35-sight-words-facing-left.jpg)
+
+The dark inside of the chomping mouth looked like gums and was too real. Now it is just white teeth on purple.
+
+![Teeth without gums](images/36-sight-words-no-gums.jpg)
+
+The plain teeth looked even weirder, so we designed before coding: four closed mouths side by side, large and at game size. The pick was D, the zig-zag grin, with no light purple.
+
+![Four mouth options](images/37-sight-words-mouth-options.jpg)
+![Zig-zag grin in the game](images/38-sight-words-zigzag-grin.jpg)
+
+His jaws needed to move like he is eating. From two animated mockups the pick was teeth on both jaws: open, half closed, then the zig-zag grin. The instructions also moved under the title.
+
+![Jaw options](images/39-sight-words-jaw-options.jpg)
+![Moving jaws in the game](images/40-sight-words-moving-jaws.jpg)
+
+"That is on point." Last fit fix: words should be centered in the square and also in his mouth. The squares and the alien both got a bit taller.
+
+![Word centered in the mouth](images/41-sight-words-centered-mouth.jpg)
+
+The letters in the side buttons are now centered, and the grid grew to 7 across by 4 down.
+
+![Seven by four](images/42-sight-words-7x4.jpg)
+
+"This is awesome." Added a computer-made chomp sound, plus a shooting star now and then and an occasional flying saucer or rocket behind the grid.
+
+![Saucer, rocket and shooting star](images/43-sight-words-sky.jpg)
+
+The sound changed to something like eating chips. Rockets are out (UFOs picked), and both UFOs and long-tailed comets now cross the whole screen at an angle.
+
+![Comets and a UFO](images/44-sight-words-comets-ufo.jpg)
+
+The chip crunch alone was not it: the sound is now in between the first chomp and the crunch.
+
+New rule: three strikes. A wrong word still gets eaten but costs a strike; three strikes and the letter starts over with a friendly message. Testing also showed grid words poking through the pop-up messages, now fixed.
+
+![Strikes](images/45-sight-words-strikes.jpg)
+
+Strike boxes now fill red with a white X. Next question: what should a bad bite sound like? Three samples were made to listen to before choosing.
+
+The wobbly "spit it out" boing was the pick for wrong words. That prompted a new idea: a happy version for right words, so more samples to listen to.
+
+The pick for right words was three quick rising blips, which replaced the chomp-crunch sound. A wrong word now has no chomp noise, only the boing.
+
+The boing came too late (after all the chomping). It now starts almost as soon as he bites.
+
+A new round: **heart words**, the words you have to know "by heart" because they don't sound the way they look. The idea (and the explanation) came from the child, talked through out loud. It got its own red heart button next to the letters.
+
+![Heart words](images/46-sight-words-heart-words.jpg)
+
+The heart button became a bigger black outline of a heart, and the heart word list grew: the, a, I, you, your, they, who, is, was, are, have, do, to, said, says, and, of (plus he and me from before). Each game picks seven of them.
+
+![Outline heart](images/47-sight-words-outline-heart.jpg)
+
+Next wish: different letters every new game, with the heart words always there. P, G, H and S joined C, D, M and B; each new game now picks four of the eight, at least two of them new since last time. "see" joined the heart words.
+
+![New letters each game](images/48-sight-words-new-letters.jpg)
+
+## Back to the maze: "Ghost in the Middle"
+
+A fifth drawing, named by the child, full of new ideas: bricks that hide any power-up you like, apples that give armor, a Christmas tree that lets you throw ornaments, a rainbow ghost, and ghosts that turn into zigzagging eyeballs. As before, it gets built a piece at a time, starting with the map: walls, warp pipes, start in the middle left and the exit by the apple.
+
+![Ghost in the Middle map](images/49-ghost-in-the-middle-map.jpg)
+
+Then the ghosts and shells. Blue ghosts here stay blue and are safe; purple ones never turn blue. A blue ghost you touch, or any ghost a shell hits, becomes a pair of eyes that zigzags home and turns back into a ghost, just as the child described it ("they're not my best friends").
+
+![Ghosts, shells and a pair of eyes](images/50-ghost-middle-ghosts-shells.jpg)
+
+Next: two zombies (the blue one is safe to touch, the green one is not) and the big yellow "sun", which turns out to be a spiky ball.
+
+![Zombies and the yellow spiky ball](images/51-ghost-middle-zombies-spiky.jpg)
+
+Armor finally got its meaning: one free bump. A golden apple near the exit gives it, and so can the new blue-green bricks, which are punched like boulders and hold a random surprise (armor or ice power for now). Random beat letting the player choose.
+
+![Bricks, apple and armor](images/52-ghost-middle-bricks-armor.jpg)
+
+Christmas powers: touch the tree and you get three ornaments to throw (space, then an arrow, the same as kicking a shell). Bricks can now hide ornaments too.
+
+![Christmas tree and ornaments](images/53-ghost-middle-christmas-tree.jpg)
+
+Last pieces: the rainbow ghost, which takes turns shooting fire, glass and water (a hit means start over), and an invisibility pickup so the shots "go right past me, because I'm a ghost."
+
+![Rainbow ghost, its shots and the invisibility pickup](images/54-ghost-middle-rainbow-ghost.jpg)
+
+A big change from the child: the hero is no longer a boy but a yellow circle with a mouth, "that way he can eat the blue ghosts." In every maze, an eaten blue ghost now becomes a pair of eyes and runs home. (Worth remembering before publishing: this looks a lot like a famous arcade character.)
+
+![The yellow chomper](images/55-yellow-chomper.jpg)
